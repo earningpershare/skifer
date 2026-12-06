@@ -1,9 +1,24 @@
 # Slate
 
+繁體中文 | [English](README.en.md)
+
 離線的筆記＋資料庫＋待辦工作區，電腦和手機都能用。不用註冊、沒有伺服器：資料只存在你自己的裝置上，
 要在兩台裝置之間同步時，輸入一組連結碼，它們就會直接互相傳送。
 
 **馬上用：<https://slate.16888u.com/>**
+
+## 讓你的 AI 連進來（一句話）
+
+把這句話貼給裝在你電腦上的 AI 助理（Claude Code、Claude 桌面版、Codex、Gemini CLI、Cursor 等，要支援 MCP）：
+
+> 請連上我的 Slate。步驟在 https://slate.16888u.com/connect.md ，請讀完後照著做，做完把連結給我。
+
+它會自己下載橋接程式、登記好，再給你一個連結；用你開 Slate 的瀏覽器打開、按確定就連上了。
+連上時，側邊欄「AI 助理」旁邊的圓點是綠色。之後直接跟它說「看看我 Slate 今天的任務」「幫我排這週的計畫」。
+
+- [`connect.md`](public/connect.md) 是寫給 AI 讀的：前半是接入步驟，後半是每個 AI 在 Slate 裡都要遵守的工作規則。
+- 想讓 AI 照你自己的方式整理，就在 Slate 裡建一頁標題為「AI 規則」的頁面，寫下你的清單分類和固定流程；任何連進來的 AI 都會先讀它。這頁只能決定怎麼整理，不能放寬權限：刪除一律要你在 Slate 裡確認。
+- 只活在網頁或手機裡的 AI 碰不到你電腦上的橋接程式，接不上。
 
 ## 安裝成 App（離線可用）
 
@@ -114,7 +129,7 @@ Windows 上可以直接雙擊 `start.bat`。同步功能需要 HTTPS 或 localho
     由開著的 Slate 分頁執行。兩邊用配對碼互相確認（連結裡就帶著，不用自己輸入），擴充功能不存資料、只接受本站的分頁；
     刪除時 Slate 會跳出視窗問你。只能在電腦上用。
     **Claude Code（VS Code／終端機）**不用裝桌面版：在同一頁選「Claude Code」，把畫面上那段話貼給 Claude Code，它會下載 `slate-mcp.mjs` 並執行
-    `node slate-mcp.mjs install`（把程式留一份在 `~/.slate`、替所有專案登記，並印出連接用的連結）。其他 MCP 用戶端把指令設成 `node slate-mcp.mjs` 即可。
+    `node slate-mcp.mjs install`（把程式留一份在 `~/.slate`、替所有專案登記，並印出連接用的連結）。其他 MCP 用戶端執行 `node slate-mcp.mjs setup`，它會印出要登記的指令與配對連結（或直接照上面「一句話」的做法）。橋接程式會依序試 47800、17800、27800 三個埠，Slate 也會在這三個埠上找它，埠被佔用時不用手動處理。
     自己架站的話要設 `SLATE_URL` 和 `SLATE_ORIGINS`。
   - **本機模型**：自動尋找這台電腦上執行中的 Ollama 和 LM Studio，找到就列出已安裝的模型讓你點選，資料完全不離開電腦。
     程式有在跑但不允許網頁連線時，畫面會給出對應的設定步驟（Ollama 是一行可以複製的設定，LM Studio 是介面上的開關）。

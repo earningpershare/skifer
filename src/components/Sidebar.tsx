@@ -32,6 +32,19 @@ import {
 import type { Page } from "../types";
 import { toast } from "../stores";
 import { MenuItem, Popover, navigate, openPage, useLocalState } from "../ui";
+import { useBridge, type BridgeState } from "../lib/ai/bridge";
+
+/** Whether Claude on this computer is connected, said where it can be seen without opening any settings. */
+const BRIDGE_LABEL: Record<Exclude<BridgeState, "off">, string> = {
+  connected: "Claude 已連線",
+  searching: "Claude 未連線：正在等這台電腦上的 Claude",
+  unpaired: "Claude 未連線：還沒配對",
+};
+function BridgeDot() {
+  const state = useBridge();
+  if (state === "off") return null;
+  return <span className={"bridge-dot " + state} role="status" title={BRIDGE_LABEL[state]} aria-label={BRIDGE_LABEL[state]} />;
+}
 
 export const pageIcon = (p: Page) => p.icon ?? (p.kind === "database" ? "🗃️" : "📄");
 
@@ -305,6 +318,7 @@ export default function Sidebar({
             <Sparkles size={15} />
           </span>
           <span className="nav-label">AI 助理</span>
+          <BridgeDot />
         </button>
         <button className="nav-row" onClick={onSettings}>
           <span className="nav-icon">

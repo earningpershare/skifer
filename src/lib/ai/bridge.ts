@@ -10,7 +10,9 @@ import type { Tool } from "./tools";
 export type BridgeState = "off" | "searching" | "unpaired" | "connected";
 
 const KEY = "ai-bridge";
-const DEFAULT_URL = "http://127.0.0.1:47800";
+// The bridge opens the first of these that the computer lets it have, so the tab looks on all of
+// them. (A port can be out of reach with no program to blame: Windows reserves ranges for WSL.)
+const PORTS = [47800, 17800, 27800];
 
 let state: BridgeState = "off";
 let run = 0; // bumped whenever the bridge is switched; an older loop sees it and stops
@@ -39,8 +41,11 @@ const read = (key: string) => {
   }
 };
 export const bridgeEnabled = () => read(KEY) === "1";
-/** tests point this at their own bridge */
-const bridgeUrl = () => (read("slate:bridge") || DEFAULT_URL).replace(/\/+$/, "");
+/** Where the bridge may be. One address when "slate:bridge" names it (tests, or a port chosen by hand). */
+const bridgeUrls = () => {
+  const chosen = read("slate:bridge");
+  return chosen ? [chosen.replace(/\/+$/, "")] : PORTS.map((p) => "http://127.0.0.1:" + p);
+};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -57,6 +62,29 @@ async function signer(code: string) {
     Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", key, text.encode(message))), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 const randomHex = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+/**
+ * Which address has the bridge this tab is paired with? Only that bridge can sign our random number.
+ * (Another program could be sitting on a port; it gets no further than this.)
+ * url: the one that proved it. answered: something replied like a bridge, without proving anything.
+ */
+async function findBridge(sign: (message: string) => Promise<string>, signal?: AbortSignal): Promise<{ url: string | null; answered: boolean }> {
+  const n = randomHex();
+  const expected = await sign("hello:" + n);
+  const seen = await Promise.all(
+    bridgeUrls().map(async (url) => {
+      try {
+        const hello = await fetch(`${url}/hello?n=${n}`, { cache: "no-store", signal });
+        if (!hello.ok) return { url, answered: false, genuine: false };
+        const { mac } = (await hello.json()) as { mac?: string };
+        return { url, answered: true, genuine: mac === expected };
+      } catch {
+        return { url, answered: false, genuine: false }; // nothing there
+      }
+    }),
+  );
+  return { url: seen.find((s) => s.genuine)?.url ?? null, answered: seen.some((s) => s.answered) };
+}
 
 // loaded on the first call, so a workspace that never uses this pays nothing for it at startup
 async function loadTools() {
@@ -124,7 +152,7 @@ async function importOffered(url: string, sign: (message: string) => Promise<str
 }
 
 async function loop(mine: number, signal: AbortSignal) {
-  const url = bridgeUrl();
+  let url = "";
   let kit: Awaited<ReturnType<typeof loadTools>> | null = null;
   let wait = 2000;
   const sign = await signer(bridgeCode());
@@ -132,17 +160,15 @@ async function loop(mine: number, signal: AbortSignal) {
     let call: { id: string; name: string; input: unknown } | null = null;
     try {
       if (state !== "connected") {
-        // Is the program on that port the bridge this tab is paired with? Only it can sign our random number.
-        // (Another program could be sitting on the port; it gets no further than this.)
-        const n = randomHex();
-        const hello = await fetch(`${url}/hello?n=${n}`, { cache: "no-store", signal });
-        const answer = hello.ok ? ((await hello.json()) as { mac?: string }) : {};
+        const found = await findBridge(sign, signal);
         if (mine !== run) return;
-        if (answer.mac !== (await sign("hello:" + n))) {
+        if (!found.url) {
+          if (!found.answered) throw new Error("no bridge"); // Claude is closed: keep looking
           set("unpaired");
           await sleep(5000);
           continue;
         }
+        url = found.url;
       }
       set("connected");
       wait = 2000;
@@ -261,14 +287,10 @@ export function setBridgeCode(code: string) {
   startBridge();
 }
 
-/** Does the program on the bridge port prove that it holds this code? */
+/** Does a program on one of the bridge ports prove that it holds this code? */
 async function bridgeHolds(code: string): Promise<boolean> {
   try {
-    const n = randomHex();
-    const res = await fetch(`${bridgeUrl()}/hello?n=${n}`, { cache: "no-store" });
-    if (!res.ok) return false;
-    const { mac } = (await res.json()) as { mac?: string };
-    return mac === (await (await signer(code))("hello:" + n));
+    return !!(await findBridge(await signer(code))).url;
   } catch {
     return false;
   }
