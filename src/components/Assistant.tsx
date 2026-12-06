@@ -78,7 +78,7 @@ function SubscriptionSetup() {
   const state = useBridge();
   const [on, setOn] = useState(bridgeEnabled);
   const [code, setCode] = useState(bridgeCode);
-  const [app, setApp] = useLocalState<"desktop" | "code">("ai-plan-app", "desktop");
+  const [app, setApp] = useLocalState<"desktop" | "code" | "other">("ai-plan-app", "desktop");
   const connected = state === "connected";
   const site = location.origin + location.pathname.replace(/[^/]*$/, "");
   const file = site + "slate-mcp.mjs";
@@ -90,6 +90,8 @@ function SubscriptionSetup() {
   const command = /Windows/.test(navigator.userAgent)
     ? `curl.exe -fsSL ${file} -o "$env:TEMP\\slate-mcp.mjs"; node "$env:TEMP\\slate-mcp.mjs" install`
     : `curl -fsSL ${file} -o /tmp/slate-mcp.mjs && node /tmp/slate-mcp.mjs install`;
+  // what the person says to any other assistant: the page it names has every step, written for an AI to follow
+  const askAny = `請連上我的 Slate。步驟在 ${site}connect.md ，請讀完後照著做，做完把連結給我。`;
 
   return (
     <div className="ai-mcp">
@@ -109,6 +111,9 @@ function SubscriptionSetup() {
             </button>
             <button type="button" className={"seg-btn" + (app === "code" ? " active" : "")} onClick={() => setApp("code")}>
               Claude Code（VS Code／終端機）
+            </button>
+            <button type="button" className={"seg-btn" + (app === "other" ? " active" : "")} onClick={() => setApp("other")}>
+              其他 AI
             </button>
           </div>
 
@@ -146,6 +151,21 @@ function SubscriptionSetup() {
                   在 Claude 裡說：<q>連接我的 Slate</q>，然後點它給你的連結。
                 </span>
                 <span className="muted small">連結會打開 Slate 並問你一次是否允許。請用你平常開 Slate 的這個瀏覽器打開它。</span>
+              </li>
+            </ol>
+          ) : app === "other" ? (
+            <ol className="ai-steps">
+              <li>
+                <b>把這句話貼給你的 AI</b>
+                <span className="muted small">
+                  適用於裝在這台電腦上、支援 MCP 的 AI 助理（Codex、Gemini CLI、Cursor 等）。它會自己讀說明、下載橋接程式並登記。只在網頁或手機裡的 AI 連不上這台電腦，無法使用。
+                </span>
+                <Copyable text={askAny} label="複製這句話" />
+              </li>
+              <li>
+                <b>點它給你的連結</b>
+                <span>它做完會給你一個連結，用你平常開 Slate 的這個瀏覽器打開，按確定。</span>
+                <span className="muted small">連上之後，左邊「AI 助理」旁邊的圓點會變成綠色。</span>
               </li>
             </ol>
           ) : (
