@@ -92,11 +92,11 @@ await step("the download page offers the other script, in that script", async ()
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
   });
   await phone.waitForSelector(".landing-download");
-  assert.match(await phone.locator("body").innerText(), /下載 Slate/);
+  assert.match(await phone.locator("body").innerText(), /下載 Skifer/);
   await Promise.all([phone.waitForEvent("load"), phone.locator(".landing-lang").tap()]);
   await phone.waitForSelector(".landing-download");
   const text = await phone.locator("body").innerText();
-  assert.match(text, /下载 Slate/);
+  assert.match(text, /下载 Skifer/);
   assert.match(text, /繁體/);
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "page scrolls sideways");
   if (shots) await phone.screenshot({ path: shots + "/lang-cn-landing.png" });

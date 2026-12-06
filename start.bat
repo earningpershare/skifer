@@ -1,5 +1,5 @@
 @echo off
-rem Build Slate if needed and open it on this computer (http://localhost:5183).
+rem Build Skifer if needed and open it on this computer (http://localhost:5183).
 rem Uses Node 24 from fnm when available (system Node 18 is too old).
 set "FNM_NODE=%APPDATA%\fnm\node-versions\v24.22.0\installation"
 if exist "%FNM_NODE%\node.exe" set "PATH=%FNM_NODE%;%PATH%"

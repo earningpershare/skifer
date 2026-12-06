@@ -109,7 +109,7 @@ export function createLocal(settings: AiSettings, tools: Tool[]): Assistant {
       if (res.status === 402 || /insufficient_quota|credit|billing|balance/i.test(detail)) throw new AiError(`${who} 的帳戶額度不足。請到它的網站儲值或檢查方案。（${detail}）`);
       if (res.status === 429) throw new AiError(`${who} 的用量達到上限了，請稍等一下再試。`);
       if (res.status === 404) throw new AiError(`找不到模型「${settings.localModel}」，或這個位址不是聊天接口。${detail}`);
-      if (res.status === 400 && /tool|function/i.test(detail)) throw new AiError(`「${settings.localModel}」不支援工具呼叫，沒辦法操作 Slate。請換一個支援工具（tools／function calling）的模型。`);
+      if (res.status === 400 && /tool|function/i.test(detail)) throw new AiError(`「${settings.localModel}」不支援工具呼叫，沒辦法操作 Skifer。請換一個支援工具（tools／function calling）的模型。`);
       throw new AiError(`${who} 回報錯誤（${res.status}）：${detail}`);
     }
     if (res.body && /event-stream/i.test(res.headers.get("content-type") ?? "")) return readStream(res, hooks);

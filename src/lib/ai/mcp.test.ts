@@ -1,4 +1,4 @@
-// The MCP bridge (public/slate-mcp.mjs) is a single file people download, so it carries its
+// The MCP bridge (public/skifer-mcp.mjs) is a single file people download, so it carries its
 // own copy of the tool definitions. This keeps that copy identical to src/lib/ai/tools.ts.
 // `npm run make-mcp` rewrites it; without that, a difference fails the test.
 import "fake-indexeddb/auto";
@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { unzip } from "../importers";
 import { slateTools } from "./tools";
 
-const FILE = "public/slate-mcp.mjs";
+const FILE = "public/skifer-mcp.mjs";
 const BEGIN = "/* TOOLS-BEGIN (generated from src/lib/ai/tools.ts by `npm run make-mcp`; do not edit by hand) */";
 const END = "/* TOOLS-END */";
 
@@ -29,25 +29,31 @@ describe("the MCP bridge file", () => {
       fs.writeFileSync(FILE, source.slice(0, a) + block + source.slice(b));
       return;
     }
-    expect(source.slice(a, b), "public/slate-mcp.mjs is out of date: run `npm run make-mcp`").toBe(block);
+    expect(source.slice(a, b), "public/skifer-mcp.mjs is out of date: run `npm run make-mcp`").toBe(block);
   });
 
   it("is what the Claude Desktop extension contains", async () => {
     if (process.env.MAKE_MCP) return; // being rebuilt right now
-    const files = new Map((await unzip(new Uint8Array(fs.readFileSync("public/slate.mcpb")))).map((e) => [e.name, e.data]));
-    expect([...files.keys()].sort()).toEqual(["icon.png", "manifest.json", "server/slate-mcp.mjs"]);
+    const files = new Map((await unzip(new Uint8Array(fs.readFileSync("public/skifer.mcpb")))).map((e) => [e.name, e.data]));
+    expect([...files.keys()].sort()).toEqual(["icon.png", "manifest.json", "server/skifer-mcp.mjs"]);
     const bridge = fs.readFileSync(FILE, "utf8").replace(/\r\n/g, "\n");
-    expect(new TextDecoder().decode(files.get("server/slate-mcp.mjs")), "public/slate.mcpb is out of date: run `npm run make-mcp`").toBe(bridge);
+    expect(new TextDecoder().decode(files.get("server/skifer-mcp.mjs")), "public/skifer.mcpb is out of date: run `npm run make-mcp`").toBe(bridge);
     const manifest = JSON.parse(new TextDecoder().decode(files.get("manifest.json")));
     expect(manifest).toMatchObject({
       manifest_version: "0.3",
-      name: "slate",
+      name: "skifer",
       author: { name: expect.any(String) },
       icon: "icon.png",
-      server: { type: "node", entry_point: "server/slate-mcp.mjs", mcp_config: { command: "node", args: ["${__dirname}/server/slate-mcp.mjs"] } },
+      server: { type: "node", entry_point: "server/skifer-mcp.mjs", mcp_config: { command: "node", args: ["${__dirname}/server/skifer-mcp.mjs"] } },
     });
     expect(manifest.version).toBe(JSON.parse(fs.readFileSync("package.json", "utf8")).version);
-    expect(manifest.tools.map((t: { name: string }) => t.name)).toEqual(["slate_connect", "import_file", ...wanted.map((t) => t.name)]);
+    expect(manifest.tools.map((t: { name: string }) => t.name)).toEqual(["skifer_connect", "import_file", ...wanted.map((t) => t.name)]);
     expect(Buffer.from(files.get("icon.png")!).subarray(1, 4).toString()).toBe("PNG");
+  });
+
+  it("is still served under the names it had as Slate", () => {
+    if (process.env.MAKE_MCP) return;
+    expect(fs.readFileSync("public/slate-mcp.mjs").equals(fs.readFileSync(FILE)), "run `npm run make-mcp`").toBe(true);
+    expect(fs.readFileSync("public/slate.mcpb").equals(fs.readFileSync("public/skifer.mcpb")), "run `npm run make-mcp`").toBe(true);
   });
 });

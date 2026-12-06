@@ -1,6 +1,6 @@
-# Slate
+# Skifer
 
-[繁體中文](README.md) | English
+[繁體中文](README.md) | English  ·  Formerly called Slate; renamed Skifer (Norwegian for "slate") in December 2026. Your data, the address and existing AI pairings are unaffected.
 
 An offline workspace for notes, databases and tasks that works on your computer and your phone.
 No sign-up and no server: your data stays on your own devices. To sync two devices you enter a
@@ -15,23 +15,23 @@ The interface is in Traditional and Simplified Chinese.
 Paste this to an AI assistant installed on your computer (Claude Code, Claude Desktop, Codex,
 Gemini CLI, Cursor and others that support MCP):
 
-> Connect to my Slate. The steps are at https://slate.16888u.com/connect.md. Read them, follow them, and give me the link when you are done.
+> Connect to my Skifer. The steps are at https://slate.16888u.com/connect.md. Read them, follow them, and give me the link when you are done.
 
 It downloads the bridge, registers it and hands you a link. Open the link in the browser where
-you use Slate and press OK. A dot beside "AI 助理" in the sidebar turns green when it is
-connected. Then just ask: "show me today's tasks in Slate", "plan my week".
+you use Skifer and press OK. A dot beside "AI 助理" in the sidebar turns green when it is
+connected. Then just ask: "show me today's tasks in Skifer", "plan my week".
 
 - [`connect.md`](public/connect.md) is written for the AI: the set-up steps, then the rules
   every assistant follows inside a workspace.
-- To have assistants organise things your way, create a page in Slate titled `AI 規則` (or
+- To have assistants organise things your way, create a page in Skifer titled `AI 規則` (or
   `AI rules`) and write down your lists and routines. Every assistant that connects reads it
   first. It only decides how things are organised and cannot widen permissions: deleting
-  always asks you inside Slate.
+  always asks you inside Skifer.
 - An assistant that lives only in a web page or on a phone cannot reach the bridge on your
   computer, so it cannot connect.
 
 The bridge is one dependency-free Node.js file (Node 18 or newer). It stores nothing: it passes
-each tool call to the Slate tab open on the same computer, and only to a tab paired with it.
+each tool call to the Skifer tab open on the same computer, and only to a tab paired with it.
 
 ## Install as an app
 
@@ -45,9 +45,9 @@ opened online.
 
 ## Sync between devices
 
-1. Open Slate on both devices and go to 設定與備份 (Settings & backup) → 跨裝置同步 (Device sync).
+1. Open Skifer on both devices and go to 設定與備份 (Settings & backup) → 跨裝置同步 (Device sync).
 2. Show the link code on one, type its 8 characters on the other.
-3. The two merge. From then on they sync whenever both have Slate open.
+3. The two merge. From then on they sync whenever both have Skifer open.
 
 There is no cloud. Notes travel encrypted, directly between the devices (WebRTC), so there is no
 storage limit and no account to steal. The price is that **both devices must be open at the same
@@ -80,8 +80,8 @@ npm test           unit tests
 ```
 
 Pushing to `master` builds and publishes to GitHub Pages through `.github/workflows/pages.yml`.
-After changing a tool or the bridge, run `npm run make-mcp`. For your own host, set `SLATE_URL`
-and `SLATE_ORIGINS` for the bridge. The Chinese README has the full details.
+After changing a tool or the bridge, run `npm run make-mcp`. For your own host, set `SKIFER_URL`
+and `SKIFER_ORIGINS` for the bridge. The Chinese README has the full details.
 
 ## Licence
 

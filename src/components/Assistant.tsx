@@ -1,4 +1,4 @@
-// The assistant panel: talk to a model that works in this workspace through the Slate tools.
+// The assistant panel: talk to a model that works in this workspace through the Skifer tools.
 // Which model is the person's choice: a Claude API key, or a model on their own computer.
 import { useEffect, useRef, useState } from "react";
 import { Check, CircleSlash, Download, LoaderCircle, Plus, Send, Settings, Square, TriangleAlert, X } from "lucide-react";
@@ -81,27 +81,27 @@ function SubscriptionSetup() {
   const [app, setApp] = useLocalState<"desktop" | "code" | "other">("ai-plan-app", "desktop");
   const connected = state === "connected";
   const site = location.origin + location.pathname.replace(/[^/]*$/, "");
-  const file = site + "slate-mcp.mjs";
+  const file = site + "skifer-mcp.mjs";
   // what the person pastes into Claude Code: it downloads the bridge and lets it register itself
-  const ask = `請幫我把 Slate 接上 Claude Code，依序做這三件事：
+  const ask = `請幫我把 Skifer 接上 Claude Code，依序做這三件事：
 1. 把 ${file} 下載到暫存資料夾。
-2. 用 node 執行它，並加上參數 install（例如：node slate-mcp.mjs install）。
+2. 用 node 執行它，並加上參數 install（例如：node skifer-mcp.mjs install）。
 3. 把它印出來的內容原樣告訴我，包含裡面的連結。`;
   const command = /Windows/.test(navigator.userAgent)
-    ? `curl.exe -fsSL ${file} -o "$env:TEMP\\slate-mcp.mjs"; node "$env:TEMP\\slate-mcp.mjs" install`
-    : `curl -fsSL ${file} -o /tmp/slate-mcp.mjs && node /tmp/slate-mcp.mjs install`;
+    ? `curl.exe -fsSL ${file} -o "$env:TEMP\\skifer-mcp.mjs"; node "$env:TEMP\\skifer-mcp.mjs" install`
+    : `curl -fsSL ${file} -o /tmp/skifer-mcp.mjs && node /tmp/skifer-mcp.mjs install`;
   // what the person says to any other assistant: the page it names has every step, written for an AI to follow
-  const askAny = `請連上我的 Slate。步驟在 ${site}connect.md ，請讀完後照著做，做完把連結給我。`;
+  const askAny = `請連上我的 Skifer。步驟在 ${site}connect.md ，請讀完後照著做，做完把連結給我。`;
 
   return (
     <div className="ai-mcp">
       <p className="muted small">
-        不用 API 金鑰：讓這台電腦上的 Claude 直接在你的 Slate 裡做事，用的是你原本的方案（Pro／Max 等）。對話在 Claude 那邊進行，Slate 要開著。只能在電腦上使用。
+        不用 API 金鑰：讓這台電腦上的 Claude 直接在你的 Skifer 裡做事，用的是你原本的方案（Pro／Max 等）。對話在 Claude 那邊進行，Skifer 要開著。只能在電腦上使用。
       </p>
 
       {connected ? (
         <p className="ai-bridge-state connected" role="status">
-          已經連上 Claude 了。在 Claude 裡直接說想做的事，例如「看看我 Slate 今天的任務」。
+          已經連上 Claude 了。在 Claude 裡直接說想做的事，例如「看看我 Skifer 今天的任務」。
         </p>
       ) : (
         <>
@@ -131,8 +131,8 @@ function SubscriptionSetup() {
                 <span className="muted small">要的是獨立的「Claude」應用程式。你用的如果是 VS Code 裡的 Claude Code，請改選上面的另一個選項，不用另外裝東西。</span>
               </li>
               <li>
-                <b>把 Slate 裝進 Claude</b>
-                <a className="btn primary" href="slate.mcpb" download>
+                <b>把 Skifer 裝進 Claude</b>
+                <a className="btn primary" href="skifer.mcpb" download>
                   <Download size={15} /> 下載 Claude 擴充功能
                 </a>
                 <span className="muted small">下載後點兩下那個檔案，Claude 桌面版會問你要不要安裝，按「安裝」。</span>
@@ -141,16 +141,16 @@ function SubscriptionSetup() {
                   <p>通常是電腦上還沒有 Claude 桌面版（見上一步），或是它裝好後還沒開過。裝好並開啟一次之後再點兩下。</p>
                   <p>
                     還是不行的話，從 Claude 裡面裝：打開 Claude 桌面版 → 設定（Settings）→ Extensions → Advanced settings → Install Extension…，選剛才下載的{" "}
-                    <code className="inline">slate.mcpb</code>。
+                    <code className="inline">skifer.mcpb</code>。
                   </p>
                 </details>
               </li>
               <li>
                 <b>連接</b>
                 <span>
-                  在 Claude 裡說：<q>連接我的 Slate</q>，然後點它給你的連結。
+                  在 Claude 裡說：<q>連接我的 Skifer</q>，然後點它給你的連結。
                 </span>
-                <span className="muted small">連結會打開 Slate 並問你一次是否允許。請用你平常開 Slate 的這個瀏覽器打開它。</span>
+                <span className="muted small">連結會打開 Skifer 並問你一次是否允許。請用你平常開 Skifer 的這個瀏覽器打開它。</span>
               </li>
             </ol>
           ) : app === "other" ? (
@@ -164,7 +164,7 @@ function SubscriptionSetup() {
               </li>
               <li>
                 <b>點它給你的連結</b>
-                <span>它做完會給你一個連結，用你平常開 Slate 的這個瀏覽器打開，按確定。</span>
+                <span>它做完會給你一個連結，用你平常開 Skifer 的這個瀏覽器打開，按確定。</span>
                 <span className="muted small">連上之後，左邊「AI 助理」旁邊的圓點會變成綠色。</span>
               </li>
             </ol>
@@ -180,9 +180,9 @@ function SubscriptionSetup() {
               <li>
                 <b>重新載入，然後連接</b>
                 <span>
-                  照它說的重新啟動 Claude Code（VS Code 是「重新載入視窗」），再說：<q>連接我的 Slate</q>，點它給你的連結。
+                  照它說的重新啟動 Claude Code（VS Code 是「重新載入視窗」），再說：<q>連接我的 Skifer</q>，點它給你的連結。
                 </span>
-                <span className="muted small">連結會打開 Slate 並問你一次是否允許。上一步印出來的連結也可以直接點。</span>
+                <span className="muted small">連結會打開 Skifer 並問你一次是否允許。上一步印出來的連結也可以直接點。</span>
               </li>
               <li className="ai-step-plain">
                 <details className="ai-help">
@@ -200,8 +200,8 @@ function SubscriptionSetup() {
         <p className={"ai-bridge-state " + state} role="status">
           {state === "unpaired"
             ? validCode(code)
-              ? "配對不符：請在 Claude 裡再說一次「連接我的 Slate」，點新的連結。"
-              : "還沒配對：請在 Claude 裡說「連接我的 Slate」，點它給的連結。"
+              ? "配對不符：請在 Claude 裡再說一次「連接我的 Skifer」，點新的連結。"
+              : "還沒配對：請在 Claude 裡說「連接我的 Skifer」，點它給的連結。"
             : "正在等 Claude：請確認 Claude 開著，而且已經照上面的步驟裝好。瀏覽器問是否允許連線到這台裝置時，請按允許。"}
         </p>
       )}
@@ -223,13 +223,13 @@ function SubscriptionSetup() {
         <summary>進階：其他支援 MCP 的程式，或手動配對</summary>
         <p className="muted small">
           任何支援 MCP 的程式都能用同一個橋接程式：下載{" "}
-          <a href="slate-mcp.mjs" download>
-            slate-mcp.mjs
+          <a href="skifer-mcp.mjs" download>
+            skifer-mcp.mjs
           </a>
-          （需要 Node.js 18 以上），在該程式的 MCP 設定裡把指令設成 <code className="inline">node 下載的路徑/slate-mcp.mjs</code>。
+          （需要 Node.js 18 以上），在該程式的 MCP 設定裡把指令設成 <code className="inline">node 下載的路徑/skifer-mcp.mjs</code>。
         </p>
         <label>
-          配對碼（執行 <code className="inline">node slate-mcp.mjs pair</code> 取得）
+          配對碼（執行 <code className="inline">node skifer-mcp.mjs pair</code> 取得）
           <input
             className="input ai-code"
             autoComplete="off"
@@ -256,7 +256,7 @@ function SubscriptionSetup() {
       </details>
 
       <p className="muted small">
-        橋接程式不儲存任何資料，只和這個網站上配對過的 Slate 溝通；Slate 也只執行有配對簽章的指令。Claude 要刪除東西時，Slate 會先跳出視窗問你。 Claude
+        橋接程式不儲存任何資料，只和這個網站上配對過的 Skifer 溝通；Skifer 也只執行有配對簽章的指令。Claude 要刪除東西時，Skifer 會先跳出視窗問你。 Claude
         讀到的頁面內容會送給 Anthropic 處理。
       </p>
     </div>
@@ -495,7 +495,7 @@ function LocalSetup({ s, set, choose }: { s: AiSettings; set: (patch: Partial<Ai
           />
         </label>
       </details>
-      <p className="muted small">模型要支援工具呼叫（tools）才能操作 Slate。小模型操作工具的能力比大型模型弱，複雜的要求比較容易出錯。</p>
+      <p className="muted small">模型要支援工具呼叫（tools）才能操作 Skifer。小模型操作工具的能力比大型模型弱，複雜的要求比較容易出錯。</p>
     </div>
   );
 }
@@ -668,7 +668,7 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
           <div className="ai-body" aria-live="polite">
             {items.length === 0 && (
               <div className="ai-empty">
-                <p className="muted">跟我說你想做什麼，我會直接在你的 Slate 裡動手。例如：</p>
+                <p className="muted">跟我說你想做什麼，我會直接在你的 Skifer 裡動手。例如：</p>
                 {EXAMPLES.map((x) => (
                   <button key={x} className="ai-example" onClick={() => void send(x)}>
                     {x}

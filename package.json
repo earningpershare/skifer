@@ -1,8 +1,8 @@
 {
-  "name": "slate",
+  "name": "skifer",
   "private": true,
   "license": "GPL-3.0-only",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "start": "vite preview --port 5183",

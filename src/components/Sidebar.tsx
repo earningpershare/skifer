@@ -155,7 +155,7 @@ export default function Sidebar({
       <div className="side-top">
         <span className="brand">
           <span className="brand-mark" aria-hidden />
-          Slate
+          Skifer
         </span>
         <button className="icon-btn" title="收合側邊欄（Ctrl + \）" onClick={onCollapse}>
           <PanelLeftClose size={16} />

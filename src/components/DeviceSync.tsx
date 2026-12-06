@@ -85,7 +85,7 @@ export function SyncSection({ onMessage }: { onMessage: (m: string) => void }) {
           <p className="muted small">
             {link.reach === "unreachable" ? "目前連不上配對服務（沒有網路？），連上後會自動繼續。" : ""}
             {lastSync ? ` 上次收到其他裝置的變更：${new Date(lastSync).toLocaleString(lang)}。` : ""}
-            兩台裝置同時開著 Slate 就會自動同步，不用再輸入連結碼；分開時各自的修改會在下次同時開啟時合併。
+            兩台裝置同時開著 Skifer 就會自動同步，不用再輸入連結碼；分開時各自的修改會在下次同時開啟時合併。
           </p>
         </>
       ) : (
@@ -96,7 +96,7 @@ export function SyncSection({ onMessage }: { onMessage: (m: string) => void }) {
 
       {link.code ? (
         <div className="link-code-box">
-          <div className="muted small">在另一台裝置開啟 Slate →「設定與備份」→「跨裝置同步」→「輸入連結碼」</div>
+          <div className="muted small">在另一台裝置開啟 Skifer →「設定與備份」→「跨裝置同步」→「輸入連結碼」</div>
           <div className="link-code" aria-label="連結碼">
             {link.code}
           </div>

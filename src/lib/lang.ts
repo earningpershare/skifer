@@ -49,7 +49,7 @@ export const keep = (text: string): string => text;
 
 if (typeof document !== "undefined") {
   document.documentElement.lang = simplified ? "zh-Hans" : "zh-Hant";
-  if (simplified) document.title = "Slate 离线工作区";
+  if (simplified) document.title = "Skifer 离线工作区";
 }
 
 // ---- what the build puts around the text; not to be called by hand ----

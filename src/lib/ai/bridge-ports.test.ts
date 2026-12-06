@@ -24,8 +24,8 @@ const freePort = () =>
   });
 
 function bridge(ports: number[], secretFile: string) {
-  const child = spawn(process.execPath, ["public/slate-mcp.mjs"], {
-    env: { ...process.env, SLATE_MCP_PORT: ports.join(","), SLATE_MCP_SECRET_FILE: secretFile },
+  const child = spawn(process.execPath, ["public/skifer-mcp.mjs"], {
+    env: { ...process.env, SKIFER_MCP_PORT: ports.join(","), SKIFER_MCP_SECRET_FILE: secretFile },
     stdio: ["pipe", "pipe", "pipe"],
   });
   started.push(child);
@@ -65,8 +65,8 @@ describe("the bridge's ports", () => {
 
     const second = bridge([taken, open, spare], secret);
     expect(await second.listening(1500)).toBe(0); // it found the first copy and opened nothing
-    // no Slate tab here: the answer that says so comes from the first copy, through the second
-    expect(await second.call("list_tasks")).toMatch(/Slate is not connected yet/);
+    // no Skifer tab here: the answer that says so comes from the first copy, through the second
+    expect(await second.call("list_tasks")).toMatch(/Skifer is not connected yet/);
     expect(await second.listening(200)).toBe(0);
   }, 30000);
 
