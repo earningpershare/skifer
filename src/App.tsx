@@ -66,7 +66,7 @@ export default function App() {
   const [assistant, setAssistant] = useLocalState("assistant-open", false);
   const [ready, setReady] = useState(false);
   const dark = useDark(theme);
-  // phone visitors who have not installed Slate see the download page first
+  // phone visitors who have not installed Skifer see the download page first
   const [landing, setLanding] = useState(wantsLanding);
 
   useEffect(() => {

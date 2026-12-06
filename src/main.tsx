@@ -27,7 +27,7 @@ void startLink(db);
 // listen for Claude on this computer, if the person switched that on
 followPairLink(); // arriving from the link Claude gave: pair first
 startBridge();
-// the same link opened in a tab that already shows Slate changes only the address
+// the same link opened in a tab that already shows Skifer changes only the address
 window.addEventListener("hashchange", () => void followPairLink());
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

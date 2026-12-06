@@ -1,5 +1,5 @@
-// Writes public/slate.mobileconfig: an iOS configuration profile holding one Web Clip,
-// which puts Slate on the iPhone/iPad home screen and opens it full screen.
+// Writes public/skifer.mobileconfig: an iOS configuration profile holding one Web Clip,
+// which puts Skifer on the iPhone/iPad home screen and opens it full screen.
 // Usage: node scripts/make-profile.mjs [url]     (run again if the address or icon changes)
 import fs from "node:fs";
 
@@ -20,7 +20,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 			<key>IsRemovable</key>
 			<true/>
 			<key>Label</key>
-			<string>Slate</string>
+			<string>Skifer</string>
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
@@ -30,9 +30,9 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 				${icon}
 			</data>
 			<key>PayloadDisplayName</key>
-			<string>Slate</string>
+			<string>Skifer</string>
 			<key>PayloadDescription</key>
-			<string>在主畫面加入 Slate。</string>
+			<string>在主畫面加入 Skifer。</string>
 			<key>PayloadIdentifier</key>
 			<string>com.16888u.slate.webclip</string>
 			<key>PayloadType</key>
@@ -44,13 +44,13 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 		</dict>
 	</array>
 	<key>PayloadDisplayName</key>
-	<string>Slate</string>
+	<string>Skifer</string>
 	<key>PayloadDescription</key>
-	<string>把 Slate（離線筆記、資料庫與待辦）加到主畫面。這個描述檔只會新增一個圖示，不會更改任何設定，也不會讀取裝置上的資料；隨時可以在「設定 → 一般 → VPN 與裝置管理」移除。</string>
+	<string>把 Skifer（離線筆記、資料庫與待辦）加到主畫面。這個描述檔只會新增一個圖示，不會更改任何設定，也不會讀取裝置上的資料；隨時可以在「設定 → 一般 → VPN 與裝置管理」移除。</string>
 	<key>PayloadIdentifier</key>
 	<string>com.16888u.slate</string>
 	<key>PayloadOrganization</key>
-	<string>Slate (open source)</string>
+	<string>Skifer (open source)</string>
 	<key>PayloadRemovalDisallowed</key>
 	<false/>
 	<key>PayloadType</key>
@@ -62,5 +62,6 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 </dict>
 </plist>
 `;
-fs.writeFileSync("public/slate.mobileconfig", xml);
-console.log("wrote public/slate.mobileconfig for " + url);
+fs.writeFileSync("public/skifer.mobileconfig", xml);
+fs.writeFileSync("public/slate.mobileconfig", xml); // the address it had as Slate: pages people still have open ask for it
+console.log("wrote public/skifer.mobileconfig for " + url);

@@ -31,7 +31,7 @@ const broken = await iphone.evaluate(async () => {
 });
 assert.deepEqual(broken, [], "pictures missing on the app page");
 assert.equal(await iphone.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "page scrolls sideways");
-assert.equal(href, "slate.mobileconfig");
+assert.equal(href, "skifer.mobileconfig");
 assert.equal(await iphone.locator(".page-title").count(), 0);
 if (process.argv[3]) await iphone.screenshot({ path: process.argv[3] + "/landing-detail.png", fullPage: false });
 console.log("ok   iPhone Safari lands on the download page");

@@ -1,6 +1,6 @@
-// Refreshes everything people download to connect an MCP client to Slate:
-//   public/slate-mcp.mjs   the bridge, with the tool definitions from src/lib/ai/tools.ts written into it
-//   public/slate.mcpb      the same bridge packed as a Claude Desktop extension (double-click to install)
+// Refreshes everything people download to connect an MCP client to Skifer:
+//   public/skifer-mcp.mjs   the bridge, with the tool definitions from src/lib/ai/tools.ts written into it
+//   public/skifer.mcpb      the same bridge packed as a Claude Desktop extension (double-click to install)
 // Run after changing a tool's name, description or schema, or the bridge itself: npm run make-mcp
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -12,32 +12,32 @@ const r = spawnSync(process.execPath, ["node_modules/vitest/vitest.mjs", "run", 
 });
 if (r.status) process.exit(r.status);
 
-const bridge = fs.readFileSync("public/slate-mcp.mjs", "utf8").replace(/\r\n/g, "\n");
+const bridge = fs.readFileSync("public/skifer-mcp.mjs", "utf8").replace(/\r\n/g, "\n");
 const tools = JSON.parse(/const TOOLS = (\[[\s\S]*?\]);\n\/\* TOOLS-END/.exec(bridge)[1]);
 const version = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
 
 // https://github.com/anthropics/mcpb/blob/main/MANIFEST.md
 const manifest = {
   manifest_version: "0.3",
-  name: "slate",
-  display_name: "Slate",
+  name: "skifer",
+  display_name: "Skifer",
   version,
-  description: "Let Claude work in your Slate workspace: find, read and change your notes, databases and tasks.",
+  description: "Let Claude work in your Skifer workspace: find, read and change your notes, databases and tasks.",
   long_description:
-    "Slate is an offline notes, database and task workspace that lives in your browser. This extension lets Claude act in it: search and read pages, write and reorganise notes, fill in databases, add and reschedule tasks.\n\nIt stores nothing itself. It passes each request to the Slate tab open on this computer, which carries it out and asks you before anything is deleted. After installing, tell Claude \"connect my Slate\" and open the link it gives you.",
-  author: { name: "Slate (open source)", url: "https://github.com/earningpershare/slate" },
+    "Skifer is an offline notes, database and task workspace that lives in your browser. This extension lets Claude act in it: search and read pages, write and reorganise notes, fill in databases, add and reschedule tasks.\n\nIt stores nothing itself. It passes each request to the Skifer tab open on this computer, which carries it out and asks you before anything is deleted. After installing, tell Claude \"connect my Skifer\" and open the link it gives you.",
+  author: { name: "Skifer (open source)", url: "https://github.com/earningpershare/skifer" },
   homepage: "https://slate.16888u.com/",
-  repository: { type: "git", url: "https://github.com/earningpershare/slate" },
+  repository: { type: "git", url: "https://github.com/earningpershare/skifer" },
   license: "GPL-3.0-only",
   icon: "icon.png",
   server: {
     type: "node",
-    entry_point: "server/slate-mcp.mjs",
-    mcp_config: { command: "node", args: ["${__dirname}/server/slate-mcp.mjs"], env: {} },
+    entry_point: "server/skifer-mcp.mjs",
+    mcp_config: { command: "node", args: ["${__dirname}/server/skifer-mcp.mjs"], env: {} },
   },
   tools: [
-    { name: "slate_connect", description: "Give the link that connects Slate in the browser to Claude on this computer." },
-    { name: "import_file", description: "Import a Notion export (.zip) or a TickTick backup (.csv) from this computer into Slate." },
+    { name: "skifer_connect", description: "Give the link that connects Skifer in the browser to Claude on this computer." },
+    { name: "import_file", description: "Import a Notion export (.zip) or a TickTick backup (.csv) from this computer into Skifer." },
     ...tools.map((t) => ({ name: t.name, description: t.description.split(". ")[0].replace(/\.$/, "") + "." })),
   ],
   keywords: ["notes", "tasks", "database", "productivity"],
@@ -105,11 +105,15 @@ function zip(files) {
 }
 
 fs.writeFileSync(
-  "public/slate.mcpb",
+  "public/skifer.mcpb",
   zip({
     "manifest.json": JSON.stringify(manifest, null, 2) + "\n",
-    "server/slate-mcp.mjs": bridge,
+    "server/skifer-mcp.mjs": bridge,
     "icon.png": fs.readFileSync("public/icon-512.png"),
   }),
 );
-console.log(`wrote public/slate.mcpb (${fs.statSync("public/slate.mcpb").size} bytes, ${manifest.tools.length} tools, version ${version})`);
+// The addresses from when this was called Slate still serve the same files: links and messages
+// people already have keep working.
+fs.copyFileSync("public/skifer-mcp.mjs", "public/slate-mcp.mjs");
+fs.copyFileSync("public/skifer.mcpb", "public/slate.mcpb");
+console.log(`wrote public/skifer.mcpb (${fs.statSync("public/skifer.mcpb").size} bytes, ${manifest.tools.length} tools, version ${version})`);

@@ -1,4 +1,4 @@
-// What an AI model can do in a Slate workspace. This layer knows nothing about any model
+// What an AI model can do in a Skifer workspace. This layer knows nothing about any model
 // or provider: each tool is a name, a description, a JSON Schema and a function. The
 // in-app assistant (lib/ai/claude.ts, lib/ai/local.ts) and the MCP server share it.
 import { addTask, createDatabase, createPage, db, deleteTask, movePage, mutatePage, OPTION_COLORS, trashPage, updatePage } from "../../db";
@@ -764,7 +764,7 @@ export async function callTool(tools: Tool[], name: string, input: unknown): Pro
 }
 
 /** What every model is told about the workspace it is working in. Stable, so it can be cached. */
-export const SYSTEM_PROMPT = `You are the assistant built into Slate, a private offline workspace that holds this person's notes (pages), databases (tables of rows with typed columns) and tasks (to-dos in lists). Everything lives on their own device. You act on the workspace through the tools: you can find, read, create and change pages, database rows and tasks.
+export const SYSTEM_PROMPT = `You are the assistant built into Skifer, a private offline workspace that holds this person's notes (pages), databases (tables of rows with typed columns) and tasks (to-dos in lists). Everything lives on their own device. You act on the workspace through the tools: you can find, read, create and change pages, database rows and tasks.
 
 How to work:
 - Look before you act. When the person names something ("the trip page", "my work list"), find it with search, list_pages or list_tasks and use the id you get back. Never invent an id.

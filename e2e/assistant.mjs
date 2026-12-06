@@ -132,7 +132,7 @@ await step("local model: a request becomes a real task, and the reply says so", 
   // what the model was sent: the instructions, every tool, the time, and the tool's answer under its call id
   const [first, second] = seen;
   assert.equal(first.model, "test-model");
-  assert.match(first.messages[0].content, /assistant built into Slate/);
+  assert.match(first.messages[0].content, /assistant built into Skifer/);
   assert.ok(first.tools.length >= 12 && first.tools.every((t) => t.type === "function" && t.function.parameters.additionalProperties === false));
   assert.match(first.messages[1].content, /^\[now: \d{4}-\d{2}-\d{2} \d{2}:\d{2}, 星期.\]\n幫我新增任務買牛奶$/);
   const [assistantTurn, toolTurn] = second.messages.slice(-2);
@@ -270,7 +270,7 @@ await step("Claude: the key goes straight to Anthropic, and the tool loop does t
   assert.deepEqual(first.body.thinking, { type: "adaptive" });
   assert.deepEqual(first.body.output_config, { effort: "medium" });
   assert.deepEqual(first.body.cache_control, { type: "ephemeral" });
-  assert.match(first.body.system, /assistant built into Slate/);
+  assert.match(first.body.system, /assistant built into Skifer/);
   assert.ok(first.body.tools.length >= 12 && first.body.tools.every((t) => t.eager_input_streaming === true && t.input_schema.type === "object"));
   // the second request carries the model's own turn back unchanged, then the tool's answer
   const [assistantTurn, resultTurn] = second.body.messages.slice(-2);

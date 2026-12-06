@@ -1,7 +1,7 @@
-// Getting Slate onto the device with as few steps as the platform allows:
+// Getting Skifer onto the device with as few steps as the platform allows:
 //   Windows / Android / desktop Chrome and Edge   one button (the browser's own install prompt)
-//   iPhone / iPad                                 a configuration profile that puts Slate on the
-//                                                 home screen (public/slate.mobileconfig)
+//   iPhone / iPad                                 a configuration profile that puts Skifer on the
+//                                                 home screen (public/skifer.mobileconfig)
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { keep, setLang, simplified } from "../lib/lang";
 import { ChevronLeft, Download, RefreshCw, Share, Smartphone, X } from "lucide-react";
@@ -49,7 +49,7 @@ function useInstallWay(): Way {
   return null;
 }
 
-const PROFILE = "slate.mobileconfig";
+const PROFILE = "skifer.mobileconfig";
 
 function InstallAction({ way, onDone }: { way: Exclude<Way, null>; onDone?: () => void }) {
   if (way === "prompt") {
@@ -76,13 +76,13 @@ function InstallAction({ way, onDone }: { way: Exclude<Way, null>; onDone?: () =
 }
 
 const HINT: Record<Exclude<Way, null>, string> = {
-  prompt: "把 Slate 安裝到這台裝置，之後不連網也能開。",
-  profile: "把 Slate 裝到主畫面，之後不連網也能開。",
-  "ios-share": "把 Slate 裝到主畫面，之後不連網也能開。",
-  "open-safari": "把 Slate 裝到主畫面，之後不連網也能開。",
+  prompt: "把 Skifer 安裝到這台裝置，之後不連網也能開。",
+  profile: "把 Skifer 裝到主畫面，之後不連網也能開。",
+  "ios-share": "把 Skifer 裝到主畫面，之後不連網也能開。",
+  "open-safari": "把 Skifer 裝到主畫面，之後不連網也能開。",
 };
 
-/** A bar offered once to people using Slate in a browser tab. */
+/** A bar offered once to people using Skifer in a browser tab. */
 export function InstallBar() {
   const way = useInstallWay();
   const [hidden, setHidden] = useState(() => {
@@ -108,7 +108,7 @@ export function InstallBar() {
     }
   };
   return (
-    <div className="install-bar" role="region" aria-label="安裝 Slate">
+    <div className="install-bar" role="region" aria-label="安裝 Skifer">
       <span className="install-text">{HINT[way]}</span>
       <InstallAction way={way} onDone={dismiss} />
       <button className="btn ghost" aria-label="關閉" onClick={dismiss}>
@@ -141,7 +141,7 @@ const isPhone = () => isApple() || /Android/.test(navigator.userAgent);
 
 /**
  * Whether a visitor should land on the download page instead of the app: someone on a phone
- * who has not installed Slate and has not chosen to use it in the browser. "?get" in the
+ * who has not installed Skifer and has not chosen to use it in the browser. "?get" in the
  * address shows the page on any device.
  */
 export function wantsLanding(): boolean {
@@ -205,7 +205,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
       <div className="landing">
         <header className="landing-top">
           <img src="icon-192.png" alt="" width={34} height={34} />
-          <b>Slate</b>
+          <b>Skifer</b>
           {/* each offered in its own script, so whoever needs it can read it */}
           <button className="landing-lang" lang={simplified ? "zh-Hant" : "zh-Hans"} onClick={() => setLang(simplified ? "zh-TW" : "zh-CN")}>
             {simplified ? keep("繁體") : "简体"}
@@ -216,7 +216,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
         </header>
         <section className="landing-hero">
           <h1>
-            下載 Slate
+            下載 Skifer
             <br />
             一分鐘開始用
           </h1>
@@ -241,7 +241,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
             </span>
             <div>
               <small>步驟 2</small>
-              從主畫面打開 Slate
+              從主畫面打開 Skifer
             </div>
           </li>
           <li>
@@ -306,7 +306,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
       <header className="get-head">
         <img src="icon-512.png" alt="" width={118} height={118} />
         <div className="get-head-text">
-          <h1>Slate</h1>
+          <h1>Skifer</h1>
           <p>離線筆記・資料庫・待辦</p>
           <div className="get-head-action">
             {getButton}
@@ -347,7 +347,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
             <li>打開「設定」App，點最上方的「已下載描述檔」。</li>
             <li>按右上角「安裝」，輸入手機密碼，再按兩次「安裝」。</li>
           </ol>
-          <span>完成後主畫面會出現 Slate 圖示。安裝畫面顯示「未簽署」是正常的：描述檔只會加一個圖示。</span>
+          <span>完成後主畫面會出現 Skifer 圖示。安裝畫面顯示「未簽署」是正常的：描述檔只會加一個圖示。</span>
         </div>
       )}
 
@@ -402,7 +402,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
       <section className="get-section">
         <h2>簡介</h2>
         <p>
-          Slate 是一個離線的工作區：寫筆記、用表格和看板整理資料、管理待辦事項，全部在同一個地方。資料只存在你自己的裝置上，沒有帳號、沒有雲端；
+          Skifer 是一個離線的工作區：寫筆記、用表格和看板整理資料、管理待辦事項，全部在同一個地方。資料只存在你自己的裝置上，沒有帳號、沒有雲端；
           要讓手機和電腦同步時，輸入一組連結碼，兩台裝置就會加密後直接互相傳送。
         </p>
         <ul>
@@ -418,7 +418,7 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
         <dl className="get-info">
           <div>
             <dt>提供者</dt>
-            <dd>Slate 開源專案</dd>
+            <dd>Skifer 開源專案</dd>
           </div>
           <div>
             <dt>可用於</dt>
@@ -431,14 +431,14 @@ export function Landing({ onContinue }: { onContinue: () => void }) {
           <div>
             <dt>原始碼</dt>
             <dd>
-              <a href="https://github.com/earningpershare/slate" target="_blank" rel="noreferrer">
+              <a href="https://github.com/earningpershare/skifer" target="_blank" rel="noreferrer">
                 GitHub
               </a>
             </dd>
           </div>
         </dl>
         <p className="get-fine">
-          Slate 是從這個網站直接安裝的網頁應用程式，不是透過 App Store 或 Google Play 發行，也沒有經過它們審查。
+          Skifer 是從這個網站直接安裝的網頁應用程式，不是透過 App Store 或 Google Play 發行，也沒有經過它們審查。
         </p>
       </section>
 

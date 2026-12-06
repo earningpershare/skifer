@@ -1,13 +1,13 @@
-# Slate
+# Skifer
 
-> Slate is an offline-first notes, database and task workspace that lives in the browser at https://slate.16888u.com/. There is no account and no server holding the data. An AI assistant running on the same computer can work in it through a local MCP bridge.
+> Skifer is an offline-first notes, database and task workspace that lives in the browser at https://slate.16888u.com/. There is no account and no server holding the data. An AI assistant running on the same computer can work in it through a local MCP bridge.
 
 ## For AI assistants
 
-- [Connect to a person's Slate and how to work in it](https://slate.16888u.com/connect.md): the steps to set up the MCP bridge yourself, and the rules every assistant follows inside a workspace.
-- [The bridge program](https://slate.16888u.com/slate-mcp.mjs): one dependency-free Node.js file. `node slate-mcp.mjs setup` prints what to register.
-- [Claude Desktop extension](https://slate.16888u.com/slate.mcpb)
+- [Connect to a person's Skifer and how to work in it](https://slate.16888u.com/connect.md): the steps to set up the MCP bridge yourself, and the rules every assistant follows inside a workspace.
+- [The bridge program](https://slate.16888u.com/skifer-mcp.mjs): one dependency-free Node.js file. `node skifer-mcp.mjs setup` prints what to register.
+- [Claude Desktop extension](https://slate.16888u.com/skifer.mcpb)
 
 ## Source
 
-- [Repository](https://github.com/earningpershare/slate): GPL-3.0-only
+- [Repository](https://github.com/earningpershare/skifer): GPL-3.0-only

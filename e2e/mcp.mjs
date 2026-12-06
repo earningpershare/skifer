@@ -1,5 +1,5 @@
 // The MCP bridge end to end: this script plays the MCP client (what Claude Desktop or
-// Claude Code would be), the real bridge program runs, and a real Slate tab does the work.
+// Claude Code would be), the real bridge program runs, and a real Skifer tab does the work.
 // Usage: npm run build && npm start, then: node e2e/mcp.mjs [url] [screenshotDir]
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -15,13 +15,13 @@ const shots = process.argv[3];
 const PORT = 47811;
 const origin = new URL(base).origin;
 // its own secret, so the test never touches the pairing of the person's real bridge
-const env = { ...process.env, SLATE_MCP_PORT: String(PORT), SLATE_ORIGINS: origin, SLATE_URL: base, SLATE_MCP_SECRET_FILE: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "slate-mcp-")), "secret") };
-const CODE = /([0-9A-F]{4}-){3}[0-9A-F]{4}/.exec(spawnSync(process.execPath, ["public/slate-mcp.mjs", "pair"], { env, encoding: "utf8" }).stdout)[0];
+const env = { ...process.env, SKIFER_MCP_PORT: String(PORT), SKIFER_ORIGINS: origin, SKIFER_URL: base, SKIFER_MCP_SECRET_FILE: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "slate-mcp-")), "secret") };
+const CODE = /([0-9A-F]{4}-){3}[0-9A-F]{4}/.exec(spawnSync(process.execPath, ["public/skifer-mcp.mjs", "pair"], { env, encoding: "utf8" }).stdout)[0];
 const LINK = base + "#/pair/" + CODE;
 
 /** Start a copy of the bridge and talk JSON-RPC to it over its stdin/stdout. */
 function client() {
-  const child = spawn(process.execPath, ["public/slate-mcp.mjs"], { env, stdio: ["pipe", "pipe", "ignore"] });
+  const child = spawn(process.execPath, ["public/skifer-mcp.mjs"], { env, stdio: ["pipe", "pipe", "ignore"] });
   const pending = new Map();
   let buffer = "";
   let next = 1;
@@ -98,25 +98,25 @@ await page.waitForSelector(".page-title");
 
 await step("the bridge introduces itself and lists the same tools the app has", async () => {
   const init = await claude.request("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
-  assert.equal(init.result.serverInfo.name, "slate");
+  assert.equal(init.result.serverInfo.name, "skifer");
   assert.equal(init.result.protocolVersion, "2025-06-18");
-  assert.match(init.result.instructions, /Slate workspace/);
+  assert.match(init.result.instructions, /Skifer workspace/);
   const { tools } = (await claude.request("tools/list")).result;
   assert.ok(tools.length >= 16);
   assert.ok(["import_file", "move_page"].every((n) => tools.some((t) => t.name === n)));
   // asking to connect gets a link to click, not a command to run
-  const connect = (await claude.tool("slate_connect")).text;
+  const connect = (await claude.tool("skifer_connect")).text;
   assert.ok(connect.includes(LINK));
-  assert.ok(connect.includes("ending in " + CODE.slice(-4))); // so the person can compare with Slate's question
+  assert.ok(connect.includes("ending in " + CODE.slice(-4))); // so the person can compare with Skifer's question
   assert.deepEqual(tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name).sort(), ["delete_task", "trash_page", "trash_pages"]);
   assert.ok(tools.every((t) => t.inputSchema.type === "object" && t.description.length > 30));
   assert.deepEqual((await claude.request("ping")).result, {});
 });
 
-await step("while Slate has not allowed it, a call explains what the person must switch on", async () => {
+await step("while Skifer has not allowed it, a call explains what the person must switch on", async () => {
   const r = await claude.tool("list_tasks");
   assert.equal(r.isError, true);
-  assert.match(r.text, /Slate is not connected yet/);
+  assert.match(r.text, /Skifer is not connected yet/);
   assert.ok(r.text.includes(LINK)); // and hands over the link that fixes it
 });
 
@@ -125,7 +125,7 @@ await step("the settings offer one download to double-click, and no commands", a
   await page.locator(".ai-setup .seg-btn", { hasText: "Claude 訂閱" }).click();
   assert.equal(await page.locator(".ai-setup .btn.primary >> text=儲存").isVisible(), false); // nothing to "save" on this tab
   const href = await page.locator(".ai-steps a.btn[download]").getAttribute("href");
-  assert.equal(href, "slate.mcpb");
+  assert.equal(href, "skifer.mcpb");
   // the app it installs into comes first, with where to get it; and there is help for "nothing happened"
   assert.equal(await page.locator(".ai-steps > li").count(), 3);
   assert.equal(await page.locator(".ai-steps li").first().locator("a").getAttribute("href"), "https://claude.ai/download");
@@ -144,28 +144,29 @@ await step("the settings offer one download to double-click, and no commands", a
 await step("Claude Code users get one message to paste, and the bridge installs itself", async () => {
   await page.locator(".ai-app-choice .seg-btn", { hasText: "Claude Code" }).click();
   const ask = await page.locator(".ai-steps .ai-copy pre").first().innerText();
-  assert.ok(ask.includes(base + "slate-mcp.mjs") && ask.includes("install"));
+  assert.ok(ask.includes(base + "skifer-mcp.mjs") && ask.includes("install"));
   assert.equal(await page.locator(".ai-steps a[href='https://claude.ai/download']").count(), 0); // nothing else to install
   if (shots) await page.screenshot({ path: shots + "/mcp-00-code.png" });
 
   // what Claude Code would then run: the downloaded file, with "install"
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "slate-install-"));
-  const download = path.join(dir, "download", "slate-mcp.mjs");
+  const download = path.join(dir, "download", "skifer-mcp.mjs");
   fs.mkdirSync(path.dirname(download));
-  fs.writeFileSync(download, await (await fetch(base + "slate-mcp.mjs")).text());
+  fs.writeFileSync(download, await (await fetch(base + "skifer-mcp.mjs")).text());
   // a stand-in for the "claude" command that writes down what it was asked
   const fake = path.join(dir, "fake-claude.mjs");
   const log = path.join(dir, "calls.txt");
   fs.writeFileSync(fake, `import fs from "node:fs"; fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)) + "\\n");`);
   const run = (claude) =>
-    spawnSync(process.execPath, [download, "install"], { env: { ...env, SLATE_MCP_DIR: path.join(dir, "home"), SLATE_CLAUDE: claude }, encoding: "utf8" });
+    spawnSync(process.execPath, [download, "install"], { env: { ...env, SKIFER_MCP_DIR: path.join(dir, "home"), SKIFER_CLAUDE: claude }, encoding: "utf8" });
   const done = run(`"${process.execPath}" "${fake}"`);
   assert.equal(done.status, 0);
-  const kept = path.join(dir, "home", "slate-mcp.mjs");
+  const kept = path.join(dir, "home", "skifer-mcp.mjs");
   assert.equal(fs.readFileSync(kept, "utf8"), fs.readFileSync(download, "utf8")); // a copy that outlives the download
   const calls = fs.readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.deepEqual(calls[0], ["mcp", "remove", "--scope", "user", "slate"]); // so running it twice does not pile up
-  assert.deepEqual(calls[1], ["mcp", "add", "--scope", "user", "slate", "--", process.execPath, kept]);
+  assert.deepEqual(calls[0], ["mcp", "remove", "--scope", "user", "slate"]); // what it was registered as before the rename
+  assert.deepEqual(calls[1], ["mcp", "remove", "--scope", "user", "skifer"]); // so running it twice does not pile up
+  assert.deepEqual(calls[2], ["mcp", "add", "--scope", "user", "skifer", "--", process.execPath, kept]);
   assert.ok(done.stdout.includes(LINK) && done.stdout.includes("ending in " + CODE.slice(-4)) && done.stdout.includes("Reload Window"));
   // and the registered copy really is the bridge
   const hello = spawnSync(process.execPath, [kept], { env, input: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n', encoding: "utf8", timeout: 20_000 });
@@ -174,7 +175,7 @@ await step("Claude Code users get one message to paste, and the bridge installs 
   // no Claude Code on the computer: say so, and how to finish by hand
   const failed = run("slate-no-such-command");
   assert.equal(failed.status, 1);
-  assert.match(failed.stdout, /could not register itself.*claude mcp add --scope user slate -- /s);
+  assert.match(failed.stdout, /could not register itself.*claude mcp add --scope user skifer -- /s);
   await page.locator(".ai-app-choice .seg-btn", { hasText: "Claude 桌面版" }).click();
 });
 
@@ -186,7 +187,7 @@ await step("a link the person refuses connects nothing", async () => {
   assert.equal(await other.evaluate(() => localStorage.getItem("ai-bridge")), null);
   assert.ok(!(await other.evaluate(() => location.hash)).includes("pair")); // the code does not linger in the address
   await other.close();
-  assert.match((await claude.tool("list_tasks")).text, /Slate is not connected yet/);
+  assert.match((await claude.tool("list_tasks")).text, /Skifer is not connected yet/);
 });
 
 await step("a made-up link is not believed even when the person says yes", async () => {
@@ -206,9 +207,9 @@ await step("opening the link Claude gave, and saying yes, is all it takes to con
     asked = d.message();
     void d.accept();
   });
-  await page.goto(LINK); // this tab already shows Slate: the link takes effect without a reload
+  await page.goto(LINK); // this tab already shows Skifer: the link takes effect without a reload
   await page.waitForSelector(".page-title, .home");
-  assert.match(asked, /要讓這台電腦上的 Claude 連進這個 Slate 嗎/);
+  assert.match(asked, /要讓這台電腦上的 Claude 連進這個 Skifer 嗎/);
   assert.ok(asked.includes("配對碼末四碼：" + CODE.slice(-4)));
   assert.ok(!asked.includes("注意"));
   await page.waitForSelector(".toast >> text=已連接 Claude");
@@ -290,7 +291,7 @@ await step("Claude imports a Notion export that is on this computer, with no fil
       [`Export-1/Private & Shared/讀書/書單 ${C}_all.csv`]: "書名,頁數\n原子習慣,320\n",
     }),
   );
-  // Slate asks the person first, naming the file; "no" fetches nothing
+  // Skifer asks the person first, naming the file; "no" fetches nothing
   let asked = "";
   page.once("dialog", (d) => {
     asked = d.message();
@@ -337,7 +338,7 @@ await step("bad calls are answered, not executed", async () => {
   assert.equal((await claude.tool("nope")).rpcError.code, -32602);
 });
 
-await step("deleting asks the person in the Slate tab: no means no, yes means yes", async () => {
+await step("deleting asks the person in the Skifer tab: no means no, yes means yes", async () => {
   let asked = "";
   page.once("dialog", (d) => {
     asked = d.message();
@@ -407,7 +408,7 @@ await step("other websites and other programs cannot use the bridge", async () =
   assert.equal((await fetch(url + "/call", { method: "POST", headers: { "x-slate-mcp": Date.now() + "." + "0".repeat(64), "content-type": "application/json" }, body: "{}" })).status, 403);
 });
 
-await step("a program squatting on the port cannot make Slate do anything", async () => {
+await step("a program squatting on the port cannot make Skifer do anything", async () => {
   // it answers like a bridge and hands out a call, but cannot sign with the pairing code
   const got = [];
   const impostor = http.createServer((req, res) => {
@@ -457,13 +458,13 @@ await step("a link with a different code cannot quietly replace the pairing", as
   });
   await other.goto(base + "#/pair/FEDC-BA98-7654-3210");
   await other.waitForSelector(".toast >> text=沒有連上");
-  assert.match(asked, /^注意：這個 Slate 已經和這台電腦上的 Claude 配對過/);
+  assert.match(asked, /^注意：這個 Skifer 已經和這台電腦上的 Claude 配對過/);
   assert.equal(await other.evaluate(() => localStorage.getItem("ai-bridge-code")), CODE); // the real pairing stands
   await other.close();
   assert.equal((await claude.tool("list_tasks")).isError, false); // and still works
 });
 
-await step("with Slate open in two tabs, every call is still answered exactly once", async () => {
+await step("with Skifer open in two tabs, every call is still answered exactly once", async () => {
   const second = await ctx.newPage();
   await second.goto(base);
   await second.waitForSelector(".page-title, .home");
@@ -484,7 +485,7 @@ await step("switching it off stops the tab from listening", async () => {
   await page.waitForTimeout(500);
   const r = await claude.tool("list_tasks");
   assert.equal(r.isError, true);
-  assert.match(r.text, /Slate is not connected/);
+  assert.match(r.text, /Skifer is not connected/);
   assert.equal(await page.evaluate(() => localStorage.getItem("ai-bridge")), null);
 });
 

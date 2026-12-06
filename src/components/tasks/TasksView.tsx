@@ -758,7 +758,7 @@ export function FocusTicker() {
   const state = useFocus();
   useEffect(() => {
     if (!state.endAt) {
-      document.title = "Slate 離線工作區";
+      document.title = "Skifer 離線工作區";
       return;
     }
     const run = async () => {
