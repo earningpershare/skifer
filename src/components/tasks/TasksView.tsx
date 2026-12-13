@@ -132,6 +132,7 @@ export default function TasksView({ view }: { view: string }) {
       </nav>
 
       <section className="tasks-main">
+        <ReminderNotice tasks={tasks} />
         {!title ? (
           <div className="empty">
             <p>找不到這個清單。</p>
@@ -753,6 +754,56 @@ const fmt = (ms: number) => {
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
 
+/**
+ * A notification from the system, where the browser has been allowed to show one. It goes
+ * through the service worker: that is the only way a phone shows any, and the way one is
+ * shown while the app is in the background. The plain form is the fallback (no worker in development).
+ */
+async function notify(title: string, body: string) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const worker = await navigator.serviceWorker?.getRegistration();
+    if (worker) return void (await worker.showNotification(title, { body, icon: "icon-192.png", badge: "icon-192.png", tag: title + body }));
+  } catch {
+    /* try the plain form */
+  }
+  try {
+    new Notification(title, { body });
+  } catch {
+    /* a phone browser refuses this form: the toast and the chime are what is left */
+  }
+}
+
+/** "granted", "denied", "default" (not asked yet), or "none" where the browser has no notifications at all. */
+const notifyState = () => ("Notification" in window ? Notification.permission : "none");
+
+/**
+ * Timed tasks exist, but this browser was never asked to notify: say so where the tasks are, with
+ * the button that asks. (Setting a time by hand asks too, but tasks also arrive by sync, by
+ * import and from an AI assistant, and then nothing ever asked.)
+ */
+function ReminderNotice({ tasks }: { tasks: Task[] }) {
+  const [state, setState] = useState(notifyState);
+  if (!tasks.some((t) => !t.done && t.dueTime)) return null;
+  if (state === "granted") return null;
+  return (
+    <div className="reminder-notice" role="status">
+      {state === "default" ? (
+        <>
+          <span>有設定時間的任務，但這台裝置還沒開啟通知，到點時不會跳出提醒。</span>
+          <button type="button" className="btn primary" onClick={() => void Notification.requestPermission().then(setState)}>
+            開啟通知
+          </button>
+        </>
+      ) : state === "denied" ? (
+        <span>這台裝置封鎖了 Skifer 的通知，到點時只會在畫面上顯示。要收到提醒，請在瀏覽器的網站設定裡允許通知。</span>
+      ) : (
+        <span>這個瀏覽器不支援通知。在 iPhone 上請先把 Skifer 加到主畫面，再從主畫面開啟。</span>
+      )}
+    </div>
+  );
+}
+
 /** Mounted once at the app root: keeps the countdown going on every screen. */
 export function FocusTicker() {
   const state = useFocus();
@@ -765,9 +816,7 @@ export function FocusTicker() {
       document.title = `${fmt(focus.left())} 專注中`;
       if (await focus.tick()) {
         chime();
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("專注完成", { body: "休息一下吧。" });
-        }
+        void notify("專注完成", "休息一下吧。");
       }
     };
     void run();
@@ -796,9 +845,7 @@ export function ReminderTicker() {
       if (due.length === 0) return;
       for (const t of due) {
         toast(`⏰ ${t.dueTime} ${t.title}`, { label: "查看", run: () => navigate("/tasks/today") });
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("任務到期", { body: `${t.dueTime} ${t.title}` });
-        }
+        void notify("任務到期", `${t.dueTime} ${t.title}`);
       }
       chime();
       localStorage.setItem(key, JSON.stringify([...seen, ...due.map((t) => t.id)]));

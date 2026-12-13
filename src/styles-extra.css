@@ -373,3 +373,8 @@ a.btn { text-decoration: none; }
 .bridge-dot { flex: none; width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #d9a400; }
 .bridge-dot.connected { background: #2e9e5b; }
 .bridge-dot.unpaired { background: var(--danger); }
+
+/* timed tasks exist but this device will not notify: said above the tasks, with the button that fixes it */
+.reminder-notice { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
+.reminder-notice span { flex: 1; min-width: 200px; }
+[data-theme="dark"] .reminder-notice { background: var(--active); }
